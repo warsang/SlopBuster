@@ -92,6 +92,40 @@ listing outside GitHub (no credentials, and a maintainer should be the voice in 
 
 ## Closing
 
+### The shape that shipped
+
+```mermaid
+flowchart TD
+  subgraph consumer[a consuming workflow]
+    U["uses: warsang/SlopBuster@node-ref"]
+  end
+
+  subgraph act[action.yml]
+    U --> S1[setup-node, pinned by sha]
+    S1 --> S2{Node 22.18 or newer?}
+    S2 -->|no| X[fail, naming the floor]
+    S2 -->|yes| S3[check --format input --quiet<br/>args input, path input]
+  end
+
+  S3 --> E{exit code}
+  E -->|0| P[green]
+  E -->|1| F[red: the ratchet held]
+  E -->|2 or 3| C[red: it could not run]
+
+  subgraph smoke[action-smoke.yml, asserts both directions]
+    T1[a clean tree] -->|expect 0| P
+    T2[an SB101 fixture] -->|expect non zero| F
+  end
+
+  subgraph closed[still closed, and why]
+    N["npm publish 0.2.0<br/>no token here"] --> TG[tag and release]
+    TG --> MK[Marketplace checkbox, web only]
+    TG --> RG["registry.yml, safe only<br/>once npm carries 0.2.0"]
+  end
+
+  U -.->|waits on| TG
+```
+
 The loop after the code, in the order `AGENTS.md` names. **Specular: not run.** It needs Java and TLC, and
 `slopbuster.config.json` records that the findings adapter reads `spec/findings.json` rather than executing
 the hunter, so there is no run to report as clean.
