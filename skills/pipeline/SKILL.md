@@ -39,6 +39,31 @@ flowchart TD
 - **dst, model, chaos** are the expensive three, in that order of cost.
 - **inventory** last, because it records what the other eleven actually cover.
 
+## The loop around the twelve
+
+The ramp above says what to build. The loop says when a change is reviewed, and it is two phases that meet
+at the code. The full description is in
+[docs/pipeline.md](../../docs/pipeline.md#the-loop-around-the-twelve); this is the shape.
+
+```mermaid
+flowchart LR
+  A[design] --> B[EGM] --> C[ponytail] --> D[plan diagram]
+  D --> E[the code] --> F[slopbuster pipeline] --> G[EGM]
+  G --> H[Specular] --> I[fix] --> G
+  G -->|no Blocker| J[built diagram]
+```
+
+- **Before code**: `egm-review` on the design, then `ponytail` on the plan, then the plan diagram shown to
+  the user. In that order, because ponytail cuts a plan and EGM replaces one.
+- **After code**: `slopbuster pipeline` and `slopbuster check`, then `egm-review` on what was built, then
+  Specular's reproduction, then the fixes. Recurse until a pass reports no Blocker; a Blocker that survives
+  the second iteration is recorded as unresolved instead of looped again.
+- **Both diagrams** are drawn in the conversation and kept in `.planning/<date>-<slug>.md`, as `## Diagram`
+  and `## Closing`, so the claim outlives the chat window.
+
+Scope it to a risky change — a schema, a payment, an auth path, a migration, a parser boundary, a retry.
+Running two review passes over a typo fix is how a pipeline loses its audience.
+
 ## How a capability becomes proven
 
 Six states, and only one of them counts:
@@ -92,7 +117,7 @@ reason the other deep checks live there: a check too slow to run is a check that
 
 | Capability | Skill | The question |
 | --- | --- | --- |
-| planning | `pipeline-planning` | was this argued before it was written? |
+| planning | `pipeline-planning` | was this argued before it was written, and closed once it is built? |
 | policy | `pipeline-policy` | does this project have rules of its own? |
 | tooling | `pipeline-tooling` | does the language toolchain run on every change? |
 | contract | `pipeline-contract` | can the two halves disagree about a field? |

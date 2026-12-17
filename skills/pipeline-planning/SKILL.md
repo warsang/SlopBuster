@@ -1,17 +1,17 @@
 ---
 name: pipeline-planning
 description: >-
-  Install the three protocols that run before code is written, and keep the artifact each one produces.
-  Use when a repository adopts SlopBuster, when a large change arrives with no design record, or when
-  `slopbuster pipeline` reports planning as missing.
+  Install the two ends of a change: the protocols that run before code is written, and the loop that closes
+  it once the code exists. Use when a repository adopts SlopBuster, when a large change arrives with no
+  design record, or when `slopbuster pipeline` reports planning as missing.
 license: MIT
 ---
 
 Everything else in the pipeline judges code that already exists. This capability is the only one that
-changes what gets written, and it is the cheapest to adopt: three skills, copied into the repository, and
-one artifact per risky change.
+changes what gets written, and the only one with two ends: the record opened before the first line, and the
+same record closed after the last one.
 
-The three do different jobs and are not interchangeable:
+The three protocols do different jobs and are not interchangeable:
 
 - **elephant-goldfish-model** reviews a design with a full-context reviewer and a fresh-eyes reviewer, then
   reconciles the two. It is the only one that catches "this is the wrong feature".
@@ -20,6 +20,23 @@ The three do different jobs and are not interchangeable:
 - **Specular** turns a claim into evidence: a bug is not real until it is reproduced at the code level, and
   the result is a `spec/findings.json` artifact other tools can read.
 
+## The order, and why it is that order
+
+| Phase | Step | What it can still change |
+| --- | --- | --- |
+| before code | `egm-review` on the design | the design, including whether to build it |
+| before code | `ponytail` on the plan EGM left standing | the size of the change |
+| before code | the plan diagram, shown to the user | what the next reader understands |
+| after code | `slopbuster pipeline` and `slopbuster check` | whether the machinery is proven |
+| after code | `egm-review` on what was built | the implementation the design became |
+| after code | Specular reproduces each claim | which findings are real |
+| after code | fix, then review again | the last of the blockers |
+| after code | the built diagram, shown to the user | what the reviewer sees first |
+
+Ponytail goes before the code because its job is to keep a change small while it is still an intention.
+Run on written code it reviews history, which is EGM's work, and EGM does it better. Specular goes after
+EGM because reproducing a finding that EGM just removed is work nobody needed.
+
 ## Step one: copy the protocols in
 
 ```bash
@@ -27,18 +44,25 @@ mkdir -p .agents/skills
 cp -r <slopbuster>/vendor/elephant-goldfish-model/skills/egm-review .agents/skills/
 cp -r <slopbuster>/vendor/elephant-goldfish-model/agents .agents/
 cp -r <slopbuster>/skills/slopbuster .agents/skills/
+mkdir -p .agents/skills/specular-findings
+cp -r <slopbuster>/vendor/specular/skills/validation-workflow/references .agents/skills/specular-findings/
 ```
 
 Each of these is a file an agent reads, not a service to run. Keep the boundary the protocol itself
 states: a review run in the same context as the work is not an independent review. If no second context is
 available, say so in the record rather than calling it a review.
 
-## Step two: require a record for risky changes
+Specular ships here as its findings format, one reference file, not as the whole upstream workflow. The
+claim this capability can make is that the artifact lands in the shape the adapter parses; it cannot claim
+the upstream model checker ran.
 
-A change that touches a schema, a payment, an auth path or a migration gets a short file. One page is
-enough, and the check only enforces that it exists and has the sections.
+## Step two: open a record for a risky change
 
-```markdown
+A change that touches a schema, a payment, an auth path, a migration, a parser boundary or a retry gets a
+short file. One page is enough, and the check only enforces that it exists and has the sections: five of
+them, opened before the work and closed after it.
+
+````markdown
 <!-- .planning/2026-03-billing-retry.md -->
 ## Claim
 Retrying a failed charge is idempotent because the provider keys on the idempotency key we send.
@@ -47,11 +71,49 @@ Retrying a failed charge is idempotent because the provider keys on the idempote
 - reproduce: charge twice with the same key against the sandbox, one capture
 - counter-case: retry after a timeout where the first request did land
 
-## Ceiling and trigger
-Shortcut: retry twice with the same key. Replace when the provider ships native retry (their changelog 4.2).
+## Diagram
+```mermaid
+flowchart LR
+  A[charge] --> B{retry?} --> C[provider, keyed]
 ```
 
-## Step three: wire the finding format
+## Ceiling and trigger
+Shortcut: retry twice with the same key. Replace when the provider ships native retry (their changelog 4.2).
+
+## Closing
+- EGM, second pass: no Blocker. Two Majors fixed, one recorded as a trade-off below.
+- Specular: one finding reproduced, fixed in `src/payments/charge.ts:88`.
+- Diagram as built:
+
+```mermaid
+flowchart LR
+  A[charge] --> B{retry?} --> C[provider, keyed] --> D[settle once]
+```
+````
+
+## Step three: run the before-code half
+
+1. `egm-review` on the record's Claim and Evidence, before any code exists.
+2. `ponytail` on the plan that survived it, so every deferral the plan needs names a ceiling and a trigger.
+3. Draw the plan in the `## Diagram` section as Mermaid, and show that same diagram to the user. Writing it
+   to the file and saying nothing satisfies the file and not the workflow.
+
+## Step four: run the after-code half
+
+1. `slopbuster pipeline` for the capability report, `slopbuster check` for the score. `--tier deep` belongs
+   in the nightly job; it is not part of this pass.
+2. `egm-review` again, on the diff rather than the design. This is the pass that catches a design nobody
+   could have implemented as written.
+3. Specular reproduces each surviving claim at the code level and writes `spec/findings.json`.
+4. Fix, then review again. Exit when a full pass reports no Blocker. A Blocker that survives the second
+   iteration means the fix addressed the symptom: write it under `## Closing` as unresolved with the
+   reason, rather than looping until the budget is gone.
+5. Fill in `## Closing` with what the loop settled and the diagram as built, and show that diagram to the
+   user. Mirror it into the pull request so review starts from the shape, not the diff.
+
+A reviewer that did not run is `not run`. Never count it as a pass with no findings.
+
+## Step five: wire the finding format
 
 Specular's artifact is what makes a reproduction machine-readable. If the project produces findings, write
 them where the adapter can read them:
@@ -86,17 +148,30 @@ them where the adapter can read them:
 }
 ```
 
-The check asserts three things: the protocols are present, every `.planning/*.md` has the three sections,
-and any file there has a ceiling and a trigger that is not the word "later".
+The check asserts five things: the protocols are present, every `.planning/*.md` has the five sections, a
+record with a `## Closing` section carries both fenced `mermaid` blocks, any file there has a ceiling and a
+trigger that is not the word "later", and a record that was closed names whether its EGM pass was
+independent.
+
+`slopbuster` itself never reads these files. It reports the capability as proven when the evidence paths
+exist and this command exits zero, which is why the command has to be written: it is the only part of this
+runbook that bites.
 
 ## Done means
 
 - The three protocols are in the repository, not in someone's memory.
-- A risky change has a one-page record with a claim, evidence and a trigger.
+- A risky change has a one-page record, opened before the code and closed after it.
+- The plan diagram was shown to the user before the code, and the built diagram after the loop.
+- The closing pass reports no Blocker, or the record says which Blocker is unresolved and why.
 - A review is run by a context that did not write the change, or the record says it was not.
 
 ## Boundary
 
 A planning record is a claim, and this capability checks the claim exists, not that it is true. Truth is
 what the fuzz, mutation and model runbooks are for. The value here is that the claim is written down
-before the work, so the review has something specific to disagree with.
+before the work and closed after it, so the review has something specific to disagree with and the next
+reader can see whether it was.
+
+The loop is bounded on purpose. Recurse until a pass reports no Blocker, and stop at the cap: an agent that
+loops without one spends an afternoon and reports nothing, which is the failure mode this whole layer is
+built against.
