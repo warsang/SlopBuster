@@ -12,7 +12,11 @@ import {
   plannedCommands,
 } from '../src/core/toolchain.ts';
 import type { Ecosystem, SetupInput } from '../src/core/toolchain.ts';
-import { createRepo, removeRepo, runCli } from './helpers.ts';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { capture, createRepo, removeRepo, runCli } from './helpers.ts';
+import { runSetup } from '../src/cli/setup.ts';
+import type { CliOptions } from '../src/core/types.ts';
 
 const ADAPTERS = [...presetAdapters(), ...healthScannerAdapters()];
 const DECLARED = ADAPTERS.map((adapter) => ({
@@ -223,6 +227,110 @@ test('setup with ecosystems and no --yes is a dry run', async () => {
     assert.equal(code, 0);
     assert.match(stdout, /dry run/);
     assert.match(stdout, /add --yes/);
+  } finally {
+    removeRepo(root);
+  }
+});
+
+function setupOptions(root: string): CliOptions {
+  const { options, error } = parseArgs(['setup', root, '--ecosystems', 'node', '--yes', '--no-color']);
+  assert.equal(error, undefined);
+  return options;
+}
+
+function stubBinary(root: string, name: string): void {
+  const directory = join(root, 'node_modules', '.bin');
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, name), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
+}
+
+test('the installer runs and the proof reports what it left on disk', async () => {
+  const root = createRepo({ 'package.json': '{"name":"demo"}\n', 'eslint.config.mjs': 'export default [];\n' });
+  try {
+    const seen: string[] = [];
+    const { result, stdout } = await capture(() =>
+      runSetup(setupOptions(root), {
+        exec: (argv) => {
+          seen.push(argv.join(' '));
+          stubBinary(root, 'eslint');
+          return { ok: true, output: 'added 1 package' };
+        },
+      }),
+    );
+    assert.equal(result, 0);
+    assert.equal(seen.length, 1, 'only the adapter whose config exists is installed');
+    assert.match(seen[0] ?? '', /npm install/);
+    assert.match(stdout, /ran\s+npm install/);
+    assert.match(stdout, /ready\s+eslint/);
+    assert.doesNotMatch(stdout, /missing/);
+  } finally {
+    removeRepo(root);
+  }
+});
+
+test('an installer that fails exits 3 and names the adapter', async () => {
+  const root = createRepo({ 'package.json': '{"name":"demo"}\n', 'eslint.config.mjs': 'export default [];\n' });
+  try {
+    const { result, stdout, stderr } = await capture(() =>
+      runSetup(setupOptions(root), {
+        exec: () => ({ ok: false, output: 'npm ERR! 404 not found' }),
+      }),
+    );
+    assert.equal(result, 3);
+    assert.match(stdout, /failed/);
+    assert.match(stderr, /eslint could not be installed/);
+  } finally {
+    removeRepo(root);
+  }
+});
+
+test('an installer that exits clean but leaves no binary is reported missing, not ready', async () => {
+  const root = createRepo({ 'package.json': '{"name":"demo"}\n', 'eslint.config.mjs': 'export default [];\n' });
+  try {
+    const { result, stdout, stderr } = await capture(() =>
+      runSetup(setupOptions(root), { exec: () => ({ ok: true, output: 'pretend success' }) }),
+    );
+    assert.equal(result, 3);
+    assert.match(stdout, /missing/);
+    assert.match(stderr, /eslint could not be installed/);
+  } finally {
+    removeRepo(root);
+  }
+});
+
+test('nothing is executed when the adapter is already ready', async () => {
+  const root = createRepo({ 'package.json': '{"name":"demo"}\n', 'eslint.config.mjs': 'export default [];\n' });
+  stubBinary(root, 'eslint');
+  try {
+    let called = 0;
+    const { result, stdout } = await capture(() =>
+      runSetup(setupOptions(root), {
+        exec: () => {
+          called += 1;
+          return { ok: true, output: 'should not run' };
+        },
+      }),
+    );
+    assert.equal(result, 0);
+    assert.equal(called, 0);
+    assert.match(stdout, /nothing to install/);
+  } finally {
+    removeRepo(root);
+  }
+});
+
+test('the proof sees a binary installed by the run, through a cache that was stale', async () => {
+  const root = createRepo({ 'package.json': '{"name":"demo"}\n', 'eslint.config.mjs': 'export default [];\n' });
+  try {
+    const { result } = await capture(() =>
+      runSetup(setupOptions(root), {
+        exec: () => {
+          stubBinary(root, 'eslint');
+          return { ok: true, output: 'ok' };
+        },
+      }),
+    );
+    assert.equal(result, 0, 'a cached negative lookup must not survive the install');
   } finally {
     removeRepo(root);
   }

@@ -110,15 +110,31 @@ function printAskTail(detected: readonly Ecosystem[]): void {
   );
 }
 
-function runInstallers(plan: SetupPlan, context: LoadedContext, paint: Painter): readonly SetupOutcome[] {
-  const outcomes = executeSetup(plan, (argv) => {
-    const [binary, ...args] = argv;
-    if (binary === undefined) return { ok: false, output: 'the plan holds an empty command' };
-    const result = runExec({ command: binary, args, timeoutMs: 1_800_000 }, context.root);
-    const output =
-      result.missing === true ? `command not found: ${binary}` : result.stderr.trim() || result.stdout.trim();
-    return { ok: result.ok, output };
-  });
+export type InstallerExec = (
+  argv: readonly string[],
+  root: string,
+) => { readonly ok: boolean; readonly output: string };
+
+export interface SetupDeps {
+  readonly exec: InstallerExec;
+}
+
+const realExec: InstallerExec = (argv, root) => {
+  const [binary, ...args] = argv;
+  if (binary === undefined) return { ok: false, output: 'the plan holds an empty command' };
+  const result = runExec({ command: binary, args, timeoutMs: 1_800_000 }, root);
+  const output =
+    result.missing === true ? `command not found: ${binary}` : result.stderr.trim() || result.stdout.trim();
+  return { ok: result.ok, output };
+};
+
+function runInstallers(
+  plan: SetupPlan,
+  context: LoadedContext,
+  paint: Painter,
+  exec: InstallerExec,
+): readonly SetupOutcome[] {
+  const outcomes = executeSetup(plan, (argv) => exec(argv, context.root));
   resetBinCache();
   for (const outcome of outcomes) {
     const mark = outcome.ok ? paint.green('ran   ') : paint.red('failed');
@@ -166,7 +182,7 @@ function printProof(
   return [...new Set([...failed, ...problems, ...stillBlocked])];
 }
 
-export async function runSetup(options: CliOptions): Promise<number> {
+export async function runSetup(options: CliOptions, deps: SetupDeps = { exec: realExec }): Promise<number> {
   const context = loadContext(options);
   const config = resolvedFor(options, context);
   const paint = painter(options.color);
@@ -188,7 +204,7 @@ export async function runSetup(options: CliOptions): Promise<number> {
     return EXIT.ok;
   }
 
-  const outcomes = runInstallers(plan, context, paint);
+  const outcomes = runInstallers(plan, context, paint, deps.exec);
   const problems = printProof(context, config, probe, plan, outcomes, paint);
   if (problems.length > 0) {
     process.stderr.write(`error: ${problems.join(', ')} could not be installed\n`);

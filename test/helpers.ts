@@ -13,7 +13,13 @@ export interface Captured {
   readonly stderr: string;
 }
 
-export async function runCli(argv: readonly string[]): Promise<Captured> {
+export interface CapturedRun<T> {
+  readonly result: T;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+export async function capture<T>(action: () => Promise<T>): Promise<CapturedRun<T>> {
   const stdoutChunks: string[] = [];
   const stderrChunks: string[] = [];
   const originalOut = process.stdout.write.bind(process.stdout);
@@ -29,12 +35,17 @@ export async function runCli(argv: readonly string[]): Promise<Captured> {
   process.stdout.write = captureOut as typeof process.stdout.write;
   process.stderr.write = captureErr as typeof process.stderr.write;
   try {
-    const code = await main(argv);
-    return { code, stdout: stdoutChunks.join(''), stderr: stderrChunks.join('') };
+    const result = await action();
+    return { result, stdout: stdoutChunks.join(''), stderr: stderrChunks.join('') };
   } finally {
     process.stdout.write = originalOut;
     process.stderr.write = originalErr;
   }
+}
+
+export async function runCli(argv: readonly string[]): Promise<Captured> {
+  const captured = await capture(() => main(argv));
+  return { code: captured.result, stdout: captured.stdout, stderr: captured.stderr };
 }
 
 export function createRepo(files: Readonly<Record<string, string>>): string {
