@@ -26,7 +26,7 @@ The three protocols do different jobs and are not interchangeable:
 | --- | --- | --- |
 | before code | `egm-review` on the design | the design, including whether to build it |
 | before code | `ponytail` on the plan EGM left standing | the size of the change |
-| before code | the plan diagram, shown to the user | what the next reader understands |
+| before code | the plan diagram, validated by the user | whether the change is built as drawn |
 | after code | `slopbuster pipeline` and `slopbuster check` | whether the machinery is proven |
 | after code | `egm-review` on what was built | the implementation the design became |
 | after code | Specular reproduces each claim | which findings are real |
@@ -36,6 +36,11 @@ The three protocols do different jobs and are not interchangeable:
 Ponytail goes before the code because its job is to keep a change small while it is still an intention.
 Run on written code it reviews history, which is EGM's work, and EGM does it better. Specular goes after
 EGM because reproducing a finding that EGM just removed is work nobody needed.
+
+The diagram is a gate, not a courtesy. The user validates it before the first line of code, and a diagram
+they reject goes back to the EGM pass rather than to a redraw, because a picture someone rejects is usually
+a design they reject. Silence is not approval: an agent that reads "no objection" as a yes has skipped the
+cheapest step in the whole runbook.
 
 ## Step one: copy the protocols in
 
@@ -72,6 +77,7 @@ Retrying a failed charge is idempotent because the provider keys on the idempote
 - counter-case: retry after a timeout where the first request did land
 
 ## Diagram
+- validated by: @warsang, before any code was written
 ```mermaid
 flowchart LR
   A[charge] --> B{retry?} --> C[provider, keyed]
@@ -95,8 +101,9 @@ flowchart LR
 
 1. `egm-review` on the record's Claim and Evidence, before any code exists.
 2. `ponytail` on the plan that survived it, so every deferral the plan needs names a ceiling and a trigger.
-3. Draw the plan in the `## Diagram` section as Mermaid, and show that same diagram to the user. Writing it
-   to the file and saying nothing satisfies the file and not the workflow.
+3. Draw the plan in the `## Diagram` section as Mermaid, show that same diagram to the user, and wait for
+   them to validate it. Writing it to the file and saying nothing satisfies the file and not the workflow,
+   and so does showing it and starting anyway. Record who validated it in the same section.
 
 ## Step four: run the after-code half
 
@@ -148,10 +155,10 @@ them where the adapter can read them:
 }
 ```
 
-The check asserts five things: the protocols are present, every `.planning/*.md` has the five sections, a
+The check asserts six things: the protocols are present, every `.planning/*.md` has the five sections, a
 record with a `## Closing` section carries both fenced `mermaid` blocks, any file there has a ceiling and a
-trigger that is not the word "later", and a record that was closed names whether its EGM pass was
-independent.
+trigger that is not the word "later", a record that was closed names whether its EGM pass was independent,
+and a record that reached the code names who validated its diagram.
 
 `slopbuster` itself never reads these files. It reports the capability as proven when the evidence paths
 exist and this command exits zero, which is why the command has to be written: it is the only part of this
@@ -161,7 +168,8 @@ runbook that bites.
 
 - The three protocols are in the repository, not in someone's memory.
 - A risky change has a one-page record, opened before the code and closed after it.
-- The plan diagram was shown to the user before the code, and the built diagram after the loop.
+- The plan diagram was shown to the user and validated by them before the code, and the built diagram after
+  the loop.
 - The closing pass reports no Blocker, or the record says which Blocker is unresolved and why.
 - A review is run by a context that did not write the change, or the record says it was not.
 

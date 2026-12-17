@@ -109,7 +109,8 @@ Repeat from step 2 after every fix, until a pass reports no Blocker.
 5. Draw what was built and show it to the user, in the conversation and in the planning record.
 
 Before writing code the same loop runs the other way: `egm-review` on the design, `ponytail` on the plan it
-leaves standing, then the plan diagram shown to the user.
+leaves standing, then the plan diagram, which the user validates before any code is written. A diagram they
+reject goes back to the review, and silence is not approval.
 [skills/pipeline-planning](../pipeline-planning/SKILL.md) is the runbook and
 [docs/pipeline.md](../../docs/pipeline.md#the-loop-around-the-twelve) is the full description.
 

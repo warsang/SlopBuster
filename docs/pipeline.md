@@ -98,7 +98,9 @@ flowchart TD
   D[design] --> E1[EGM review]
   E1 --> PT[ponytail on the plan]
   PT --> D1[plan diagram, shown to the user]
-  D1 --> CODE[write the code]
+  D1 --> V{the user validates it?}
+  V -->|changes requested| E1
+  V -->|approved| CODE[write the code]
   CODE --> PIPE[slopbuster pipeline]
   PIPE --> E2[EGM review of what was built]
   E2 --> SPEC[Specular reproduces each claim]
@@ -114,8 +116,15 @@ flowchart TD
 1. `egm-review` on the design. It is the only step that catches "this is the wrong feature".
 2. `ponytail` on the plan it produced. It is the only step that stops a speculative abstraction, which is
    cheap to cut before the file exists and expensive to cut after.
-3. The plan diagram, shown to the user. What is being built, drawn once, so the review has something
-   specific to disagree with.
+3. The plan diagram, shown to the user, who validates it before any code is written. What is being built,
+   drawn once, so the validation has something specific to reject. A diagram the user rejects goes back to
+   the EGM pass rather than straight to a redraw: a picture someone rejects is usually a design they
+   reject.
+
+**No first line of code until the user answers.** Silence is not approval, an unanswered diagram is not a
+design, and an agent that reads "they did not object" as a yes has skipped the only step that costs nothing
+before the code exists. A change small enough to skip the record is small enough to skip the diagram, and
+there the go-ahead is the sentence in the conversation.
 
 **After the code exists**, in this order:
 

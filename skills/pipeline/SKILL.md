@@ -48,13 +48,17 @@ at the code. The full description is in
 ```mermaid
 flowchart LR
   A[design] --> B[EGM] --> C[ponytail] --> D[plan diagram]
-  D --> E[the code] --> F[slopbuster pipeline] --> G[EGM]
+  D --> V{the user validates it}
+  V -->|changes requested| B
+  V -->|approved| E[the code] --> F[slopbuster pipeline] --> G[EGM]
   G --> H[Specular] --> I[fix] --> G
   G -->|no Blocker| J[built diagram]
 ```
 
 - **Before code**: `egm-review` on the design, then `ponytail` on the plan, then the plan diagram shown to
-  the user. In that order, because ponytail cuts a plan and EGM replaces one.
+  the user and validated by them. In that order, because ponytail cuts a plan and EGM replaces one. A
+  diagram the user rejects goes back to the EGM pass, and silence is not approval: no code until they
+  answer.
 - **After code**: `slopbuster pipeline` and `slopbuster check`, then `egm-review` on what was built, then
   Specular's reproduction, then the fixes. Recurse until a pass reports no Blocker; a Blocker that survives
   the second iteration is recorded as unresolved instead of looped again.

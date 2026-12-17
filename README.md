@@ -61,13 +61,15 @@ what was built.
 ```mermaid
 flowchart LR
   A[design] --> B[EGM] --> C[ponytail] --> D[plan diagram]
-  D --> E[the code] --> F[slopbuster pipeline] --> G[EGM]
+  D --> V{you validate it}
+  V -->|changes requested| B
+  V -->|approved| E[the code] --> F[slopbuster pipeline] --> G[EGM]
   G --> H[Specular] --> I[fix] --> G
   G -->|no Blocker| J[built diagram]
 ```
 
-`egm-review` before the code, then `ponytail` on the plan it leaves standing, then the plan diagram shown
-to you. After the code: `slopbuster pipeline`, then EGM again on what was built, then Specular's
+`egm-review` before the code, then `ponytail` on the plan it leaves standing, then the plan diagram, which
+you validate before any code is written. After the code: `slopbuster pipeline`, then EGM again on what was built, then Specular's
 reproduction, then the fixes. Recurse until a pass reports no Blocker; a Blocker that survives two
 iterations goes into the record as unresolved rather than looping. Both diagrams are drawn in the
 conversation and kept in the change's planning record. The full description, including when the loop is

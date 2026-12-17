@@ -19,7 +19,7 @@ the design survived contact with the code. A risky change — a schema, a paymen
 migration, a parser boundary, a retry — runs the loop, and the loop has two phases:
 
 ```text
-before code   egm-review -> ponytail on the plan -> the plan diagram, shown to the user
+before code   egm-review -> ponytail on the plan -> the plan diagram, validated by the user
 after code    slopbuster pipeline -> slopbuster check -> egm-review -> Specular -> fix -> egm-review again
 ```
 
@@ -30,6 +30,10 @@ looping. A reviewer that did not run is `not run`, never "no findings".
 Both diagrams are shown in the conversation and kept in `.planning/<date>-<slug>.md` — `## Diagram` before
 the code, `## Closing` after the loop — and the closing one is mirrored into the pull request so review
 starts from the shape rather than the diff.
+
+The plan diagram is a gate. Write no code until the user has validated it, and record who did in the
+`## Diagram` section. A diagram they reject goes back to the EGM pass: a picture someone rejects is usually
+a design they reject. Silence is not approval.
 
 The protocols are vendored rather than paraphrased, so read them where they are:
 `vendor/elephant-goldfish-model/skills/egm-review/SKILL.md`,
