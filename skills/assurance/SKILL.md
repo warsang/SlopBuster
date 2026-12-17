@@ -56,8 +56,8 @@ waived lane still has them:
 
 ```text
 lanes  the signal each risk lane can see in the tree
-  mutation   debt       44 file(s)  src/cli/commands.ts:44, src/cli/main.ts:41
-  fuzz       evidence   23 file(s)  src/cli/commands.ts:499, src/cli/parse.ts:1
+  mutation   debt       45 file(s)  src/cli/commands.ts:44, src/cli/main.ts:41
+  fuzz       evidence   23 file(s)  src/cli/commands.ts:421, src/cli/parse.ts:1
   model      waived      1 file(s)  src/cli/commands.ts:90
      1 file(s) still carry this signal, so re-read the waiver against them: if the risk applies, the
      waiver owes evidence or debt instead.
@@ -87,6 +87,20 @@ The rule is the same in both directions:
 At set-up, this is the same pass, run once over the whole tree before you write any config. On a change,
 it is the pass that keeps the set-up from rotting. Neither run is a gate: the sweep cannot decide whether
 the risk applies, and it is not supposed to.
+
+That decision, as a route rather than a paragraph:
+
+```mermaid
+flowchart TD
+  L[slopbuster assurance] --> M{missing or waived?}
+  M -->|no| LEAVE[leave the lane alone]
+  M -->|yes| APPLIES{does the risk apply here?}
+  APPLIES -->|no| KEEP[keep the waiver, sharpen the sentence]
+  APPLIES -->|yes| ADOPT[one sub-agent per lane, with that lane's skill]
+  ADOPT --> ART[the artifact exists, and something fails without it]
+  ART --> REV[a reviewer that did not build it]
+  REV --> CFG[the decision lands in slopbuster.config.json]
+```
 
 ## One sub-agent per adopted lane
 
