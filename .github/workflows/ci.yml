@@ -115,6 +115,7 @@ jobs:
   merge-gate:
     name: merge gate
     if: github.event_name == 'pull_request'
+    needs: [test, gate, typecheck, lint, upstream]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
