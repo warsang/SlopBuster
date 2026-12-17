@@ -376,9 +376,9 @@ ${proven} proven · ${report.violations.length} problem(s) among the required on
 }
 
 export function runMergeGate(options: CliOptions): number {
-  const context = loadContext(options);
-  const config = resolvedFor(options, context);
   const number = options.targets[0];
+  const context = loadContext({ ...options, targets: [] });
+  const config = resolvedFor(options, context);
   const query = [
     'pr',
     'view',

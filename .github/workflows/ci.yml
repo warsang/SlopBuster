@@ -140,14 +140,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq gh
 
-      - name: Debug gh
-        run: |
-          command -v gh || echo "command -v: absent"
-          which -a gh || true
-          node -e "const {resolveBin}=require('./src/core/exec.ts')" 2>/dev/null || true
-          node --input-type=module -e "import {resolveBin} from './src/core/exec.ts'; console.log('resolveBin:', resolveBin(process.cwd(), 'gh')); console.log('PATH dirs:', process.env.PATH.split(':').length);"
-          ls -l "$(command -v gh)" 2>/dev/null || true
-
       - run: node bin/slopbuster.ts merge-gate ${{ github.event.pull_request.number }}
         env:
           GH_TOKEN: ${{ github.token }}
