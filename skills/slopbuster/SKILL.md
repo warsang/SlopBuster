@@ -100,11 +100,13 @@ payment, an auth path, a migration, a parser boundary, a retry — the gate is t
 the end of it.
 
 ```text
-slopbuster pipeline -> slopbuster check -> egm-review -> Specular -> fix -> egm-review again
+slopbuster sweep -> slopbuster pipeline -> slopbuster check -> egm-review -> Specular -> fix -> egm-review again
 ```
 
 Repeat from step 2 after every fix, until a pass reports no Blocker.
 
+0. `slopbuster sweep` for what the change shares with the rest of the tree, and for the risk lanes it grew.
+   A row it reports is answered in the change or named as untouched; nothing else is an answer.
 1. `slopbuster pipeline` for the capabilities, `slopbuster check` for the score.
 2. `egm-review` on the change as built, not the design it came from.
 3. Specular reproduces each surviving claim at the code level, into `spec/findings.json` where the
