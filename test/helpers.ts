@@ -1,9 +1,41 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
+import { main } from '../src/cli/main.ts';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { runEngine } from '../src/core/engine.ts';
 import { resolveConfig, validateUserConfig } from '../src/core/config.ts';
 import type { Baseline, Finding, RunResult, UserConfig } from '../src/core/types.ts';
+
+export interface Captured {
+  readonly code: number;
+  readonly stdout: string;
+  readonly stderr: string;
+}
+
+export async function runCli(argv: readonly string[]): Promise<Captured> {
+  const stdoutChunks: string[] = [];
+  const stderrChunks: string[] = [];
+  const originalOut = process.stdout.write.bind(process.stdout);
+  const originalErr = process.stderr.write.bind(process.stderr);
+  const captureOut = (chunk: string | Uint8Array): boolean => {
+    stdoutChunks.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
+    return true;
+  };
+  const captureErr = (chunk: string | Uint8Array): boolean => {
+    stderrChunks.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
+    return true;
+  };
+  process.stdout.write = captureOut as typeof process.stdout.write;
+  process.stderr.write = captureErr as typeof process.stderr.write;
+  try {
+    const code = await main(argv);
+    return { code, stdout: stdoutChunks.join(''), stderr: stderrChunks.join('') };
+  } finally {
+    process.stdout.write = originalOut;
+    process.stderr.write = originalErr;
+  }
+}
 
 export function createRepo(files: Readonly<Record<string, string>>): string {
   const root = mkdtempSync(join(tmpdir(), 'slopbuster-'));

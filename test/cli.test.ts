@@ -2,41 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import process from 'node:process';
 import { parseArgs } from '../src/cli/parse.ts';
-import { main } from '../src/cli/main.ts';
-import { createRepo, removeRepo } from './helpers.ts';
+import { createRepo, removeRepo, runCli as run } from './helpers.ts';
 import { loadUserConfig, resolveConfig } from '../src/core/config.ts';
-
-interface Captured {
-  readonly code: number;
-  readonly stdout: string;
-  readonly stderr: string;
-}
-
-async function run(argv: readonly string[]): Promise<Captured> {
-  const stdoutChunks: string[] = [];
-  const stderrChunks: string[] = [];
-  const originalOut = process.stdout.write.bind(process.stdout);
-  const originalErr = process.stderr.write.bind(process.stderr);
-  const captureOut = (chunk: string | Uint8Array): boolean => {
-    stdoutChunks.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
-    return true;
-  };
-  const captureErr = (chunk: string | Uint8Array): boolean => {
-    stderrChunks.push(typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'));
-    return true;
-  };
-  process.stdout.write = captureOut as typeof process.stdout.write;
-  process.stderr.write = captureErr as typeof process.stderr.write;
-  try {
-    const code = await main(argv);
-    return { code, stdout: stdoutChunks.join(''), stderr: stderrChunks.join('') };
-  } finally {
-    process.stdout.write = originalOut;
-    process.stderr.write = originalErr;
-  }
-}
 
 test('the default command is check with text output', () => {
   const { options } = parseArgs([]);
