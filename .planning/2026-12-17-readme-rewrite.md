@@ -129,10 +129,12 @@ verification below rather than dropped from the summary.
 ## Verification
 
 ```text
-node --test "test/**/*.test.ts"   320 tests, 320 pass
+node --test "test/**/*.test.ts"   331 tests, 331 pass
 node bin/slopbuster.ts check      score 100.0 / 100, floor 90, Verdict PASS
 node bin/slopbuster.ts upstream   every vendored file matches the commit it was copied from
 ```
+
+Re-run after the rebase below; the count moved from 320 to 331 because `main` gained tests in #5 and #8.
 
 Not checked: `eslint` and `tsc` are not installed in this sandbox, `desloppify` is absent, Specular is
 `not run` as above, and `chaos-faults` is a deep-tier check.
@@ -143,3 +145,47 @@ Not checked: `eslint` and `tsc` are not installed in this sandbox, `desloppify` 
 `node-test`, `desloppify-scan`, `desloppify-score`, `specular-findings` and `chaos-faults`".
 `src/core/adapters.ts` ships 15, and the version is 0.2.0. The README says 15. That disagreement predates
 this change and belongs in a separate one.
+
+## Conflict resolution, after the rebase
+
+The branch was cut from `1603fb1`. Two later merges touched `README.md`: #5 added the `webui` capability and
+the browser walkthrough, #8 fixed what its second review pass found. The rewrite had deleted every line those
+two changed, so the rebase conflicted across eight hunks.
+
+The cut is kept. What `main` added since the base is folded back into it, because a rewrite that silently
+reverts another change is not a shorter document, it is a wrong one.
+
+```mermaid
+flowchart TD
+  A[PR branch: the rewrite<br/>one diagram, plainer prose] --> M[merged README]
+  B[main since 1603fb1<br/>#5 webui and walkthrough, #8 snapshot caveat] --> M
+  M --> C{carried?}
+  C --> C1[twelve to thirteen, in 11 places]
+  C --> C2[a webui row, and the lane split six / seven]
+  C --> C3[the browser walk and the recording, in the loop paragraph]
+  C --> C4[the sweep sample is a snapshot]
+  C --> C5[#the-loop-around-the-thirteen, the anchor main renamed]
+  M --> D[docs.test.ts: one diagram, valid, owned once]
+```
+
+- **Count.** `twelve` became `thirteen` in the intro, the quick-start comment, the command table, the
+  heading, the loop paragraph, the skills table, the MCP tool table, the field run, and the docs index. The
+  capability table had 12 rows and now has 13.
+- **The lane split.** `webui` is one of the seven early capabilities, so "the other six" became "the other
+  seven". Left alone it would have contradicted the row added above it.
+- **The walkthrough.** One sentence, because the loop paragraph is the only place the README names it: every
+  flow the change adds is walked in a browser and recorded once, next to the built diagram.
+- **The snapshot caveat.** #8's sentence, kept as `main` wrote it: the sample is abridged, and counts move
+  with the tree.
+- **The anchor.** `#the-loop-around-the-twelve` would 404: `docs/pipeline.md` renamed its heading to "The loop
+  around the thirteen" in #5. Every relative link and anchor in the merged page was resolved against the tree
+  and none is missing.
+
+The cut still stands where `main` never wrote: the pipeline output sample, the MCP sequence diagram, and the
+second copy of the command list stay out. The page is 353 lines and 18.3 KB against `main`'s 601 and 30.2 KB.
+
+EGM on the resolution, in this context, so not a Goldfish review: the eight hunks were read against
+`git diff 1603fb1 origin/main -- README.md` rather than against the conflict markers, which is what caught
+the two reverts that were not textual conflicts at all. No Blocker left. Specular is `not run` for the reason
+above. Sweep: every row concerns source files this change does not touch, so the answer is `not answered in
+this change`.
