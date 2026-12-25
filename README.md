@@ -6,15 +6,15 @@
 
 ### Prove the change, not just lint it.
 
-A **score for the code in front of you** that a merge may not lower, and thirteen capabilities a project<br/>
+A **score for the code in front of you** that a merge may not lower, and fourteen capabilities a project<br/>
 proves with a command. The rules find the shapes AI-written code fails at. The runbooks find the behaviour.
 
-Open source, MIT · 24 rules in 7 families · 15 presets for the tools you already run · 13 capability runbooks<br/>
+Open source, MIT · 24 rules in 7 families · 15 presets for the tools you already run · 14 capability runbooks<br/>
 MCP server and agent skills · Node 22.18 or newer, no dependencies
 
-**New: SlopBuster 0.2.0.** The gate now installs by reference, so a workflow adds `uses: warsang/SlopBuster@v0.2.0` and drops the install step. `webui` is the thirteenth capability, and `slopbuster sweep` reads the whole tree for shared values and lane signals · [Release notes](https://github.com/warsang/SlopBuster/releases/tag/v0.2.0) · [Versioning](#versioning-and-stability)
+**New: SlopBuster 0.2.0.** The gate now installs by reference, so a workflow adds `uses: warsang/SlopBuster@v0.2.0` and drops the install step. `webui` is the thirteenth capability, `properties` the fourteenth, and `slopbuster sweep` reads the whole tree for shared values and lane signals · [Release notes](https://github.com/warsang/SlopBuster/releases/tag/v0.2.0) · [Versioning](#versioning-and-stability)
 
-**[Quickstart](#quickstart-60-seconds)** · **[Capabilities](#the-thirteen-capabilities)** · **[Rules](#the-rules-and-the-tools-you-already-have)** · **[Agents](#use-it-from-an-agent)** · **[Docs](#docs)** · **[Issues](https://github.com/warsang/SlopBuster/issues)** · **[Contributing](CONTRIBUTING.md)**
+**[Quickstart](#quickstart-60-seconds)** · **[Capabilities](#the-fourteen-capabilities)** · **[Rules](#the-rules-and-the-tools-you-already-have)** · **[Agents](#use-it-from-an-agent)** · **[Docs](#docs)** · **[Issues](https://github.com/warsang/SlopBuster/issues)** · **[Contributing](CONTRIBUTING.md)**
 
 <a href="https://www.npmjs.com/package/slopbuster"><img src="https://img.shields.io/badge/npm%20i%20--D-slopbuster-CB3837?style=for-the-badge&logo=npm&logoColor=white" alt="Install slopbuster from npm" height="44"/></a>
 
@@ -34,13 +34,13 @@ the logic. Linters see shapes, and those failures live in behaviour that nobody 
 | What a reviewer asks | Why a linter cannot answer it | With SlopBuster |
 | --- | --- | --- |
 | Did this change make the tree worse? | A linter reports the rule it knows, not the tree the change lands in | A score, a floor, and a recorded baseline a merge may not lower |
-| Is this capability proven, or only claimed? | Nothing in the source says which risk it answers | Thirteen capabilities, each with evidence and a command that fails without it |
+| Is this capability proven, or only claimed? | Nothing in the source says which risk it answers | Fourteen capabilities, each with evidence and a command that fails without it |
 | Would a wrong line fail a test? | An assertion-free test has the shape a linter accepts | The mutation lane, until a score above a floor is measured |
 | What did this change leave unchecked? | A skipped tool looks like a clean file in the report | Every run lists **Not checked**, with the reason it skipped |
 
 SlopBuster scores a repository for AI-written slop, fails a change that lowers the score, and hands an
 agent a runbook for each risk the project carries. It works in two layers. The cheap one is 24 rules and
-15 presets over the code in front of you. The other is thirteen capabilities, each a risk that needs
+15 presets over the code in front of you. The other is fourteen capabilities, each a risk that needs
 proof, each with a runbook that names the artifact and the command that proves it.
 
 - **One score, one floor.** The rules and the adapters you already run become a number out of 100. A run
@@ -48,10 +48,10 @@ proof, each with a runbook that names the artifact and the command that proves i
 - **A ledger, not a comment.** Every finding is counted in `slopbuster.baseline.json`, exempted with a
   written reason, or it fails the run. A suppression is itself a finding, so nothing in a comment can
   silence a rule.
-- **Thirteen capabilities.** Each one is a risk a project carries: a contract that can drift, a state
+- **Fourteen capabilities.** Each one is a risk a project carries: a contract that can drift, a state
   machine nobody walked, a dependency that can vanish. Each has a runbook with the artifact to create and
   the command that stays red until it is there.
-- **Proof, not a checkbox.** `pipeline` prints the state of all thirteen. `assurance` answers the six deep
+- **Proof, not a checkbox.** `pipeline` prints the state of all fourteen. `assurance` answers the seven deep
   lanes with evidence that still exists, or with a waiver of at least one real sentence.
 - **Two tiers.** The fast facts run on every push. Mutation, model checks and chaos runs take minutes, so
   they run with `--tier deep` in the nightly job. A check too slow to run is a check that gets deleted.
@@ -73,7 +73,7 @@ whose command stays red until the behaviour is proven.
 | A developer trying it on a laptop | [Quickstart](#quickstart-60-seconds): three commands, about a minute |
 | Adding the gate to CI | [In CI](#in-ci-the-composite-action), or [Integration](docs/integration.md) |
 | Asking why a rule fired | [The rules](#the-rules-and-the-tools-you-already-have), or `slopbuster explain SB101` |
-| Planning a project's quality work | [The thirteen capabilities](#the-thirteen-capabilities), then [Pipeline](docs/pipeline.md) |
+| Planning a project's quality work | [The fourteen capabilities](#the-fourteen-capabilities), then [Pipeline](docs/pipeline.md) |
 | Giving the runbooks to an agent | [Use it from an agent](#use-it-from-an-agent) |
 | Checking a pull request before merge | `slopbuster merge-gate`, in [Integration](docs/integration.md) |
 
@@ -81,7 +81,7 @@ whose command stays red until the behaviour is proven.
 
 - [Quickstart (60 seconds)](#quickstart-60-seconds)
 - [How it works](#how-it-works)
-- [The thirteen capabilities](#the-thirteen-capabilities)
+- [The fourteen capabilities](#the-fourteen-capabilities)
 - [What proves a capability](#what-proves-a-capability)
 - [The rules, and the tools you already have](#the-rules-and-the-tools-you-already-have)
 - [The tree, not just the diff](#the-tree-not-just-the-diff)
@@ -105,7 +105,7 @@ whose command stays red until the behaviour is proven.
 Three commands in a repository you already have. No config to write, no clone, no build step.
 
 <p align="center">
-  <a href="assets/quickstart-terminal.svg"><img src="assets/quickstart-terminal.svg" alt="Quickstart: init writes the config and the CI workflow, baseline records the score, check prints a pass, and pipeline lists the thirteen capabilities" width="900"/></a>
+  <a href="assets/quickstart-terminal.svg"><img src="assets/quickstart-terminal.svg" alt="Quickstart: init writes the config and the CI workflow, baseline records the score, check prints a pass, and pipeline lists the fourteen capabilities" width="900"/></a>
 </p>
 
 **1. Record where you are.** With [Node 22.18](https://nodejs.org/) or newer:
@@ -139,7 +139,7 @@ Verdict  FAIL
   score 88.4 is below the 90 floor.
 ```
 
-**3. Pick a capability.** `npx slopbuster pipeline` prints thirteen rows with their state. Open the
+**3. Pick a capability.** `npx slopbuster pipeline` prints fourteen rows with their state. Open the
 runbook for a `missing` one, give it to the agent writing the code, and let the command in it decide when
 the work is done.
 
@@ -184,8 +184,8 @@ flowchart LR
 | `slopbuster check` | the score, the findings, and the **Not checked** list |
 | `slopbuster score` | the number alone, machine readable |
 | `slopbuster doctor` | which tools are ready, marker or skipped |
-| `slopbuster pipeline` | thirteen capabilities, each with its state |
-| `slopbuster assurance` | six deep lanes, each answered or waived |
+| `slopbuster pipeline` | fourteen capabilities, each with its state |
+| `slopbuster assurance` | seven deep lanes, each answered or waived |
 | `slopbuster merge-gate` | the pull request's checks, as they reported |
 | `slopbuster explain SB301` | why a rule fired, and how to fix it |
 | `slopbuster sweep` | shared values, unit-bearing names, lane signals |
@@ -205,7 +205,7 @@ entries you have paid off.
 
 ---
 
-## The thirteen capabilities
+## The fourteen capabilities
 
 Each capability settles one question, and a runbook says how to answer it in your language.
 
@@ -218,6 +218,7 @@ Each capability settles one question, and a runbook says how to answer it in you
 | webui | can every flow the interface offers survive a click by something that did not write it? | a browser suite per flow, a recorder, and the flows each change drove |
 | ontology | are the domain concepts written down once? | a glossary, branded types, and invariant rules |
 | statechart | does a stateful feature have a model? | a machine definition, and tests that walk it |
+| properties | is every law the code states true on its whole domain? | a property suite, the domain it quantifies, and a check in the gate |
 | fuzz | what happens on hostile input? | a property suite, and a target over the parser |
 | mutation | would a wrong line fail a test? | a mutation score above a floor |
 | dst | does the system survive a hostile clock? | a harness that owns the clock, the scheduler and the network |
@@ -225,16 +226,16 @@ Each capability settles one question, and a runbook says how to answer it in you
 | chaos | what does it do when a dependency vanishes? | a fault-injection suite that removes each one |
 | inventory | is every claimed concept checkable? | the ledger pairing each concept with its check |
 
-Six of them are the deep-risk lanes: mutation, fuzz, model, dst, chaos and inventory. They answer risks
-the code already carries. The other seven arrive earlier, while whole families of defect can still stay
-out of the code.
+Seven of them are the deep-risk lanes: mutation, fuzz, properties, model, dst, chaos and inventory.
+They answer risks the code already carries. The other seven arrive earlier, while whole families of
+defect can still stay out of the code.
 
-A change meets all thirteen between two reviews: one of the design, one of what was built. Every flow the
+A change meets all fourteen between two reviews: one of the design, one of what was built. Every flow the
 change adds is then walked in a real browser and recorded once, next to the built diagram. The order, the
-loop and its diagrams are in [docs/pipeline.md](docs/pipeline.md#the-loop-around-the-thirteen).
+loop and its diagrams are in [docs/pipeline.md](docs/pipeline.md#the-loop-around-the-fourteen).
 
 Every capability has a runbook under `skills/`, and [skills/pipeline/SKILL.md](skills/pipeline/SKILL.md)
-routes to all thirteen. An agent that installs one skill gets the map. An agent that installs all of them
+routes to all fourteen. An agent that installs one skill gets the map. An agent that installs all of them
 can take a repository from nothing to a pipeline that proves itself.
 
 ---
@@ -336,14 +337,14 @@ tool too heavy for a push still counts. [Checks and adapters](docs/gates.md) has
 the same word already means something else:
 
 ```text
-sweep  52 code file(s) · 155 ontology candidate(s) · 6 lanes
+sweep  53 code file(s) · 165 ontology candidate(s) · 7 lanes
 
 literals  a value written in two files with no invariant owning it
   'zero-tolerance'    7 file(s)  src/core/score.ts:21, src/core/types.ts:23
 names  a word that carries a unit or a closed set, used in two files
-  timeoutMs          9 file(s)  src/cli/commands.ts:406, src/cli/scaffold.ts:23
+  timeoutMs          9 file(s)  src/cli/commands.ts:427, src/cli/scaffold.ts:23
 lanes  the signal each risk lane can see in the tree
-  dst        waived      2 file(s)  src/core/engine.ts:196, src/core/exec.ts:73
+  dst        waived      2 file(s)  src/core/engine.ts:198, src/core/exec.ts:73
 ```
 
 The sample is abridged, and a snapshot: counts and line numbers move with the tree, so run it for your
@@ -366,7 +367,7 @@ cp -r /path/to/SlopBuster/skills/pipeline-contract .claude/skills/   # one runbo
 
 | Skill | When an agent reads it |
 | --- | --- |
-| `skills/pipeline/` | before touching a project's quality setup: the thirteen, their order, the states |
+| `skills/pipeline/` | before touching a project's quality setup: the fourteen, their order, the states |
 | `skills/pipeline-*` | one capability at a time, from plan to a check command that passes |
 | `skills/assurance/` | a deep lane is claimed and the evidence needs checking |
 | `skills/pipeline-bugclass/` | a check or an incident found one bug, and the rest of the class is out there |
@@ -399,12 +400,12 @@ registry as `io.github.warsang/slopbuster`. The release workflow publishes that 
 
 | Tool | Answers |
 | --- | --- |
-| `slop_pipeline` | which of the thirteen are proven, scaffolded, missing or carried as debt |
+| `slop_pipeline` | which of the fourteen are proven, scaffolded, missing or carried as debt |
 | `slop_check` | the full run: verdict, score, findings grouped by rule with the fix for each |
 | `slop_score` | one line with the score and the verdict, built-in rules only |
 | `slop_rules` | every rule with its class, weight and severity |
 | `slop_explain` | what one rule detects, why, and how to fix it |
-| `slop_assurance` | the six risk lanes and which of them are answered |
+| `slop_assurance` | the seven risk lanes and which of them are answered |
 
 A call and its answer:
 
@@ -488,7 +489,7 @@ About 15% was noise, concentrated in three rules for structural reasons. None of
 "hardcoded secret" was a fallback that throws outside development, and the "leaked" credentials were a
 scanner's own expected-output fixtures.
 
-That result is the argument for the thirteen capabilities. Rules describe the shape of code, and code can
+That result is the argument for the fourteen capabilities. Rules describe the shape of code, and code can
 have the wrong shape and still work. The empty catch beside the audit-log write becomes convincing when a
 chaos run removes the audit service and shows what the caller receives.
 
@@ -540,7 +541,7 @@ questions a suite answers only when somebody wrote the right case.
 Because a gate that fails on day one gets disabled. `baseline` records the debt you have and the ratchet
 stops it growing. `slopbuster baseline --prune` removes the entries you paid off.
 
-**Do I have to adopt all thirteen capabilities?**
+**Do I have to adopt all fourteen capabilities?**
 No. Declare the ones your project needs in `pipeline.required` and waive the rest in one sentence.
 `pipeline` prints every row either way, so the ones you skipped stay visible.
 
@@ -582,8 +583,8 @@ that changes only with a reason in the notes.
 
 | Page | What it answers |
 | --- | --- |
-| [Pipeline](docs/pipeline.md) | the thirteen capabilities, the six states, and the order to adopt them |
-| [Deep assurance](docs/assurance.md) | the six risk lanes and what each needs from an agent |
+| [Pipeline](docs/pipeline.md) | the fourteen capabilities, the six states, and the order to adopt them |
+| [Deep assurance](docs/assurance.md) | the seven risk lanes and what each needs from an agent |
 | [The sweep](docs/sweep.md) | the corpus-wide candidates, the lane signals, and when each runs |
 | [Rules](docs/rules.md) | every rule, its reason, its options, and what is not checked |
 | [Scoring](docs/scoring.md) | the arithmetic behind the score and the verdict |
@@ -605,7 +606,8 @@ node bin/slopbuster.ts pipeline   # this repository's own capabilities
 ```
 
 This repository runs its own check on itself, with one recorded exemption: the file that defines the
-detectors contains the phrases they look for. It declares one capability of its own, `tooling`.
+detectors contains the phrases they look for. It declares three of its own: `tooling`, `statechart` and
+`properties`, each with the command that proves it.
 [CONTRIBUTING.md](CONTRIBUTING.md) has the workflow, and [AGENTS.md](AGENTS.md) binds the agents that work
 here.
 
@@ -632,6 +634,6 @@ Built by [Merovea](https://cyber.merovea.tech).
 ---
 
 <p align="center">
-  <sub>MIT · 24 rules · thirteen capability runbooks · <code>npx slopbuster check</code><br/>
+  <sub>MIT · 24 rules · fourteen capability runbooks · <code>npx slopbuster check</code><br/>
   The docs live in <a href="docs/">docs/</a>, the runbooks in <a href="skills/">skills/</a>.</sub>
 </p>
