@@ -464,6 +464,10 @@ them.
 | The same answer twice | yes | yes | no |
 | A judgement about whether the code is good | no, it points at a shape | no | yes |
 
+[Alternatives](docs/alternatives.md) takes the same question one tool at a time — ESLint and Biome,
+SonarQube and Qodana, an LLM reviewer, Stryker — with what each does better than this, the boundary between
+them, and the case where a linter alone is the right answer.
+
 ---
 
 ## One real run
@@ -592,6 +596,7 @@ that changes only with a reason in the notes.
 | [Languages](docs/languages.md) | which languages are read, and how to declare another |
 | [Principles](docs/principles.md) | the thirteen rules the design follows, and where each came from |
 | [Integration](docs/integration.md) | CI, hooks, agents, monorepos |
+| [Alternatives](docs/alternatives.md) | ESLint, SonarQube, an LLM reviewer and Stryker next to this, and when a linter alone is enough |
 | [Upstreams](docs/upstreams.md) | what is vendored, from which commit, and why the files are copied |
 | [Releasing](docs/releasing.md) | the two version files, what a publish ships, and what triggers the registry |
 | [skills/](skills/) | the runbooks, one per capability, and the skills that map them |
