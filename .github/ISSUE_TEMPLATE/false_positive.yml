@@ -1,0 +1,59 @@
+name: False positive
+description: A rule, capability or assurance lane fired on code that is correct here
+title: "[false positive] SB101: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A rule that fires on correct code is a defect in the rule, and this project treats it as a class
+        rather than an instance: the fix names the class in one sentence, finds every other place it is
+        written, and lands a check that fails on the next one. Give what that work needs.
+  - type: input
+    id: rule
+    attributes:
+      label: The rule, capability or lane
+      description: A rule id (`SB301`), a pipeline capability (`contract`), or an assurance lane (`mutation`).
+      placeholder: SB104
+    validations:
+      required: true
+  - type: textarea
+    id: location
+    attributes:
+      label: Where it fired
+      description: The `path:line` from the report, and the message the gate printed.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why the code is correct here
+      description: One sentence. "It is fine" is not a reason; "the trigger is documented two lines above" is.
+    validations:
+      required: true
+  - type: textarea
+    id: minimal
+    attributes:
+      label: The smallest code that reproduces it
+      description: Strip it to the shape that fires. If the rule stops firing, the shape you removed is the answer.
+      render: typescript
+    validations:
+      required: true
+  - type: textarea
+    id: class
+    attributes:
+      label: The class this belongs to
+      description: |
+        In one sentence with a quantifier: what is every case where the rule would fire wrongly? A fix for one
+        instance that leaves the class is a fix that comes back.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before filing
+      options:
+        - label: I ran `slopbuster explain` on the id and read the `why`
+        - label: I checked that no fixture in `testdata/` already argues this case
+        - label: I am not asking for a baseline edit or a suppression; both are maintainer decisions

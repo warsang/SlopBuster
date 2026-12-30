@@ -1,0 +1,54 @@
+# SlopBuster
+
+> A ratcheted quality gate for AI-written code: 24 built-in rules plus the linters you already run become one score out of 100 with a floor and a baseline a merge may not lower, and fourteen project capabilities each proven by a command.
+
+SlopBuster is an MIT-licensed Node.js CLI and MCP server. It scores a repository for the shapes AI-written
+code fails at, fails a change that lowers the score, and hands an agent a runbook for each risk the project
+carries. Node 22.18 or newer, no runtime dependencies.
+
+## What it answers
+
+- Did this change make the tree worse than the recorded baseline?
+- Is each capability proven by an artifact, or only claimed in a document?
+- Would a wrong line make a test fail, or does the suite pass on anything?
+- What did this run leave unchecked, and why?
+
+## Commands
+
+- `npx slopbuster init` — writes the config, a CI workflow and the agent snippet; never overwrites a file
+- `npx slopbuster baseline` — records the current score as the accepted floor
+- `npx slopbuster check` — runs every gate and sets the exit code
+- `npx slopbuster pipeline` — reports the fourteen capabilities and proves the required ones
+- `npx slopbuster assurance` — answers the seven deep-risk lanes with evidence or a written waiver
+- `npx slopbuster sweep` — reads the whole tree for shared values and lane signals, as questions
+- `npx slopbuster merge-gate` — fails unless every required CI check is green on the pull request
+- `slopbuster-mcp` — the same answers over stdio, for an agent
+
+Formats: `--format json`, `--format sarif`, `--format markdown`.
+
+## Facts
+
+- Version 0.2.0, MIT, TypeScript, Node 22.18+
+- 24 rules in 7 families; 15 adapter presets; 14 pipeline capabilities; 7 assurance lanes
+- A score out of 100, a floor (`minScore`), and `slopbuster.baseline.json` a merge may not lower
+- Two tiers: the fast checks run on every push, the deep ones with `--tier deep`
+- Every report ends with **Not checked**, naming each skipped gate and why
+
+## Where to read more
+
+- Repository: https://github.com/warsang/SlopBuster
+- Package: https://www.npmjs.com/package/slopbuster
+- Releases: https://github.com/warsang/SlopBuster/releases
+- Rules, one by one: https://github.com/warsang/SlopBuster/blob/main/docs/rules.md
+- The fourteen capabilities: https://github.com/warsang/SlopBuster/blob/main/docs/pipeline.md
+- Scoring arithmetic: https://github.com/warsang/SlopBuster/blob/main/docs/scoring.md
+- Integration (CI, hooks, agents, monorepos): https://github.com/warsang/SlopBuster/blob/main/docs/integration.md
+- Next to ESLint, SonarQube, an LLM reviewer, Stryker: https://github.com/warsang/SlopBuster/blob/main/docs/alternatives.md
+- Agent runbooks: https://github.com/warsang/SlopBuster/tree/main/skills
+- MCP manifest: https://github.com/warsang/SlopBuster/blob/main/server.json
+
+## Optional
+
+- Contributing: https://github.com/warsang/SlopBuster/blob/main/CONTRIBUTING.md
+- The rules this repository holds itself to: https://github.com/warsang/SlopBuster/blob/main/AGENTS.md
+- Security policy: https://github.com/warsang/SlopBuster/blob/main/SECURITY.md
